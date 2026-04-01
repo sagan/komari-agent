@@ -5,7 +5,7 @@ on:
     types: [published]
 
 permissions:
-  contents: write 
+  contents: write
 
 jobs:
   build-and-attach:
@@ -20,8 +20,14 @@ jobs:
             goarch: 386
           - goos: darwin
             goarch: arm
+          - goos: windows
+            goarch: mipsle
+          - goos: darwin
+            goarch: mipsle
+          - goos: freebsd
+            goarch: mipsle
         goos: [windows, linux, darwin, freebsd]
-        goarch: [amd64, arm64, 386, arm]
+        goarch: [amd64, arm64, 386, arm, mipsle]
 
     steps:
       - name: Checkout code
@@ -30,12 +36,13 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23'
+          go-version: "1.23"
 
       - name: Build binary
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
+          GOMIPS: softfloat
           CGO_ENABLED: 0
           VERSION: ${{ github.event.release.tag_name }}
         run: |
